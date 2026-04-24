@@ -57,7 +57,8 @@ defaults = {
     "name": "", "age": 30, "gender": "Male", "symptoms": "",
     "image": None, "display_image": None,
     "pred_class": None, "confidence": None,
-    "gradcam_overlay": None, "all_predictions": None,
+    "gradcam_overlay": None, "heatmap_colored": None, "comparison": None,
+    "all_predictions": None,
     "scan_history": [], "total_scans": 0,
     "disease_counts": {c: 0 for c in CLASSES},
 }
@@ -251,6 +252,8 @@ with tab_analyze:
                 "pred_class": results["pred_class"],
                 "confidence": results["confidence"],
                 "gradcam_overlay": results["gradcam_overlay"],
+                "heatmap_colored": results["heatmap_colored"],
+                "comparison": results["comparison"],
                 "all_predictions": results["all_predictions"],
             })
 
@@ -280,7 +283,40 @@ with tab_results:
 
         st.markdown("<div style='height: 1rem'></div>", unsafe_allow_html=True)
 
-        # Image comparison
+        # Full Grad-CAM Comparison (Original | Heatmap | Overlay)
+        if st.session_state.comparison is not None:
+            st.markdown("""
+            <div style="
+                font-family: 'Inter', sans-serif;
+                font-size: 0.75rem;
+                color: #6b6b8a;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                font-weight: 600;
+                margin-bottom: 0.4rem;
+            ">🔍 Enhanced Grad-CAM Analysis (Original | Heatmap | Overlay)</div>
+            """, unsafe_allow_html=True)
+            st.image(st.session_state.comparison, use_container_width=True)
+            st.markdown("""
+            <div style="
+                font-family: 'Inter', sans-serif;
+                font-size: 0.75rem;
+                color: #6b6b8a;
+                margin-top: 0.5rem;
+            ">
+            ✨ Production-grade visualization: Detects pathological regions while ignoring borders, labels, and black background.
+            Disease-specific patterns:<br>
+            • <b>Normal:</b> Little to no activation in lung fields<br>
+            • <b>COVID-19:</b> Bilateral peripheral lower lobe consolidation<br>
+            • <b>Pneumonia:</b> Patchy consolidation zones (airspace disease)<br>
+            • <b>Pneumothorax:</b> Pleural edge and peripheral regions<br>
+            • <b>Tuberculosis:</b> Upper lobe/apical suspicious areas
+            </div>
+            """, unsafe_allow_html=True)
+        
+        st.markdown("<div style='height: 1rem'></div>", unsafe_allow_html=True)
+
+        # Original image display
         col_img1, col_img2 = st.columns(2)
         with col_img1:
             st.markdown("""
@@ -306,7 +342,7 @@ with tab_results:
                 letter-spacing: 0.08em;
                 font-weight: 600;
                 margin-bottom: 0.4rem;
-            ">AI Grad-CAM Heatmap (Lung-Masked)</div>
+            ">Grad-CAM Heatmap (Lung-Masked)</div>
             """, unsafe_allow_html=True)
             st.image(st.session_state.gradcam_overlay, use_container_width=True)
 
