@@ -70,31 +70,33 @@ def get_transform():
 #  LUNG SEGMENTATION — OpenCV-based
 # ─────────────────────────────────────────────
 def segment_lungs(image: Image.Image) -> np.ndarray:
-    """Segment lung regions from a chest X-ray using multi-step
-    thresholding and contour analysis.
-    Returns a binary mask where lungs = 255, background = 0.
+    """Segment lung regions from a chest X-ray using advanced thresholding
+    and contour analysis. Returns a binary mask where lungs = 255, background = 0.
     """
     # Convert to grayscale numpy array
     gray = np.array(image.convert("L"))
     h, w = gray.shape
 
-    # Step 1: Apply Gaussian blur to reduce noise
-    blurred = cv2.GaussianBlur(gray, (5, 5), 0)
+    # Step 1: Apply strong Gaussian blur to reduce noise
+    blurred = cv2.GaussianBlur(gray, (9, 9), 0)
 
-    # Step 2: Apply multi-Otsu or adaptive thresholding
-    # Using Otsu's method for robust binarization
+    # Step 2: Apply Otsu's thresholding for robust binarization
     _, binary = cv2.threshold(blurred, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
 
-    # Step 3: Morphological operations to clean up
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
-    binary = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, kernel, iterations=3)
-    binary = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel, iterations=2)
+    # Step 3: Aggressive morphological operations to isolate lungs
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))
+    binary = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, kernel, iterations=5)
+    binary = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel, iterations=3)
+    
+    # Additional closing to fill small holes in lung area
+    kernel_large = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
+    binary = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, kernel_large, iterations=2)
 
     # Step 4: Find contours — keep only the two largest (left & right lung)
     contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
     # Filter contours by area — lungs should be significantly large
-    min_area = h * w * 0.02  # At least 2% of image area
+    min_area = h * w * 0.01  # At least 1% of image area
     lung_contours = [c for c in contours if cv2.contourArea(c) > min_area]
 
     # Sort by area and keep top 2 (left and right lung)
@@ -103,18 +105,17 @@ def segment_lungs(image: Image.Image) -> np.ndarray:
     # Create the mask
     mask = np.zeros((h, w), dtype=np.uint8)
     if lung_contours:
+        # Draw filled contours for lungs
         cv2.drawContours(mask, lung_contours, -1, 255, -1)
-        # Dilate slightly to include lung boundaries
-        dilate_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
-        mask = cv2.dilate(mask, dilate_kernel, iterations=1)
-        # Smooth edges
-        mask = cv2.GaussianBlur(mask, (11, 11), 0)
+        
+        # Smooth the mask edges slightly (but keep it tight to chest)
+        mask = cv2.GaussianBlur(mask, (7, 7), 0)
+        
+        # Ensure binary (0 or 255)
+        _, mask = cv2.threshold(mask, 127, 255, cv2.THRESH_BINARY)
     else:
-        # Fallback: if no contours found, use central ellipse
-        center_x, center_y = w // 2, h // 2
-        axes = (int(w * 0.35), int(h * 0.42))
-        cv2.ellipse(mask, (center_x, center_y), axes, 0, 0, 360, 255, -1)
-        mask = cv2.GaussianBlur(mask, (21, 21), 0)
+        # Fallback: use the thresholded binary directly (usually works well)
+        mask = binary
 
     return mask
 
@@ -210,10 +211,17 @@ class GradCAM:
         # Resize to display size
         cam_resized = cv2.resize(cam, (DISPLAY_SIZE, DISPLAY_SIZE))
 
-        # ═══ LUNG MASKING — the critical fix ═══
+        # ═══ LUNG MASKING — Improved for chest-only heatmap ═══
         lung_mask = segment_lungs(image)
         lung_mask_resized = cv2.resize(lung_mask, (DISPLAY_SIZE, DISPLAY_SIZE))
+        
+        # Normalize mask to 0-1 range
         lung_mask_norm = lung_mask_resized.astype(np.float32) / 255.0
+        
+        # Erode the mask slightly to create a tighter boundary
+        kernel_erode = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
+        lung_mask_eroded = cv2.erode((lung_mask_norm * 255).astype(np.uint8), kernel_erode, iterations=1)
+        lung_mask_norm = lung_mask_eroded.astype(np.float32) / 255.0
 
         # Apply lung mask to restrict heatmap to lung regions only
         cam_masked = cam_resized * lung_mask_norm
@@ -225,12 +233,14 @@ class GradCAM:
         # Convert to color heatmap
         heatmap_uint8 = np.uint8(255 * cam_masked)
 
-        # Use a cleaner colormap — INFERNO looks much better on X-rays
-        heatmap_colored = cv2.applyColorMap(heatmap_uint8, cv2.COLORMAP_INFERNO)
+        # Use a cleaner colormap — JET for better visualization on medical images
+        heatmap_colored = cv2.applyColorMap(heatmap_uint8, cv2.COLORMAP_JET)
         heatmap_colored = cv2.cvtColor(heatmap_colored, cv2.COLOR_BGR2RGB)
 
-        # Threshold: only show significant activations (> 30%)
-        threshold_mask = cam_masked > 0.3
+        # Stricter threshold: only show significant activations (> 35%)
+        threshold_mask = cam_masked > 0.35
+        
+        # Set low-activation areas to zero in the heatmap
         heatmap_colored[~threshold_mask] = 0
 
         # Prepare original image for overlay
