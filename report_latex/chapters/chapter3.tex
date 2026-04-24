@@ -1,0 +1,135 @@
+% ════════════════════════════════════════════════════
+%  CHAPTER 3 — METHODOLOGY
+% ════════════════════════════════════════════════════
+
+\chapter{Methodology}
+
+\section{Introduction and Strategic Overview}
+
+This chapter establishes the comprehensive functional and operational methodologies conceptualized and implemented to formulate the AI-Powered Lung Disease Diagnosis System. The methodological pathway delineated within this document spans the entire lifecycle of the data pipeline. It systematically addresses the mechanisms of raw digital image acquisition, sophisticated algorithmic preprocessing constructs, intricate deep structural topology configurations, and the concluding frameworks governing deterministic decision-making and visual explainability. The core objective of this precise strategy is to translate unrefined diagnostic radiographs into highly actionable, medically interpretable clinical insights. Figure \ref{fig:system_overview} illustrates the macro-level systemic flow.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        node distance=1.3cm,
+        block/.style={rectangle, draw, fill=blue!10, text width=4.5cm, text centered, rounded corners, minimum height=1cm, font=\small},
+        arrow/.style={->, thick, >=stealth}
+    ]
+    \node[block] (input) {Unprocessed Chest X-ray};
+    \node[block, below of=input] (clahe) {CLAHE Mathematical Standardization};
+    \node[block, below of=clahe] (transform) {Dimensional Resizing \& Normalization};
+    \node[block, below of=transform] (model) {ResNet-101 Structural Computation};
+    \node[block, below left of=model, xshift=-2.2cm, yshift=-0.6cm] (pred) {Diagnostic Classification Result};
+    \node[block, below right of=model, xshift=2.2cm, yshift=-0.6cm] (gradcam) {Gradient Attribution Mapping};
+    \node[block, below of=gradcam] (lungseg) {Topographical Lung Segmentation};
+    \node[block, below of=lungseg] (masked) {Bounded XAI Heatmap Output};
+    \node[block, below of=pred, yshift=-1.8cm] (report) {Automated Document Compilation};
+    \node[block, right of=report, xshift=4.5cm] (ui) {Browser UI Presentation Array};
+
+    \draw[arrow] (input) -- (clahe);
+    \draw[arrow] (clahe) -- (transform);
+    \draw[arrow] (transform) -- (model);
+    \draw[arrow] (model) -- (pred);
+    \draw[arrow] (model) -- (gradcam);
+    \draw[arrow] (gradcam) -- (lungseg);
+    \draw[arrow] (lungseg) -- (masked);
+    \draw[arrow] (pred) -- (report);
+    \draw[arrow] (masked) -- (ui);
+    \draw[arrow] (report) -- (ui);
+    \end{tikzpicture}
+    \caption{Holistic Architectural Blueprint of the Diagnostic Engine}
+    \label{fig:system_overview}
+\end{figure}
+
+
+\section{Data Accumulation and Repository Formulation}
+
+\subsection{Composition of the Digital Matrix}
+
+To systematically train a robust, generalized analytical structure, an extensive and meticulously curated repository of two-dimensional thoracic images was consolidated. This amalgamation was sourced from multiple universally accessible, peer-reviewed medical databases. The total repository successfully encompasses five entirely distinct diagnostic categories, chosen actively for their enormous global and regional clinical significance:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{COVID-19 Pathogenesis:} Consists of strictly evaluated imagery extracted selectively from the primary COVID-19 Radiography Database. These visual matrices overwhelmingly demonstrate definitive bilateral interstitial patterning and the ubiquitous peripheral ground-glass opacities that mathematically define severe SARS-CoV-2 lung distress.
+
+    \item \textbf{Normal Physiognomy:} Contains physiologically perfect radiographs. Completely lacking any detectable pulmonary aberrations, cardiomegaly, or anomalous vascular formations, these records serve fundamentally as the central negative control axis upon which the entire classification matrix operates. Data was curated primarily from extensive RSNA and NIH open repositories.
+
+    \item \textbf{Bacterial and Viral Pneumonias:} This grouping includes complex manifestations of pathogenic bacterial and robust non-COVID viral infiltrations. The imagery is typified by intense zones of heavy spatial consolidation and vividly apparent air bronchograms, signifying substantial accumulations of inflammatory exudates within the terminal bronchioles. 
+
+    \item \textbf{Tuberculosis Infection (TB):} Collated primarily from extensive international datasets including specifically the Montgomery County and expansive Shenzhen registries. These images distinctly exhibit the chaotic fibronodular infiltrates uniquely characteristic of active and reactivating \textit{Mycobacterium tuberculosis} colonies, heavily concentrated within the superior apical lobes.
+
+    \item \textbf{Pneumothorax Events:} Represents emergency-tier medical anomalies drawn securely from the SIIM-ACR records. This extremely subtle set characterizes a loss of internal negative pressure leading to pulmonary collapse. The images mandate the network to isolate incredibly thin, misaligned pleural demarcation lines against a completely voided background lacking physiological vascular branching.
+\end{enumerate}
+
+\subsection{Statistical Data Fractionation}
+
+To strictly prohibit data contamination and algorithmic memorization, the collective imaging matrix was rigidly separated into training frameworks, internal validation sequences, and the absolute blind testing set, following an approximate proportional divide of 76\%, 12\%, and 12\% respectfully. Crucially, a rigorous stratified randomization protocol was enforced. This guarantees perfectly equivalent class proportionality ratios across all subsets, a mathematical necessity to prevent the network from gravitating favorably towards hyper-represented medical conditions while neglecting sparse ones. Total compiled sample sizes equated to precisely 16,900 verified radiographical arrays.
+
+
+\section{Algorithmic Image Preprocessing Formulations}
+
+A neural network is acutely sensitive to the variance of its ingest. Chest X-rays vary wildly in their optical dynamic ranges based on specific radiation doses and patient thicknesses. The preprocessing pipeline functions to mechanically standardize and mathematically augment clinical markers. 
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Spatial and Color Standardization:} Regardless of the input structural format (e.g., highly compressed JPEG, raw PNG, monochrome dictations), the matrix is rigidly expanded into a consistent 3-channel Red-Green-Blue (RGB) dimensional format spanning equivalent data structures.
+
+    \item \textbf{Contrast Limited Adaptive Histogram Equalization (CLAHE):} The input matrix is temporarily downsampled to grayscale to effectively compute luminance intensities. Rather than computing histogram probabilities across the entire image space, the frame is shattered into an $8 \times 8$ matrix of localized evaluation grids. Within each individualized sector, the histogram distribution is calculated. Critically, to prevent the chaotic amplification of standard radiographic static—a severe flaw in archaic histogram strategies—a firm clipping threshold limit of 2.5 is mechanically enforced. Superfluous localized contrast points exceeding this bound are uniformly redistributed, and bilinear interpolations subsequently merge the mosaic cells smoothly back together. The final product is decisively converted to standard RGB arrays.
+    
+    \item \textbf{Dimensional Normalization:} Following structural alterations, the framework applies a standard downscale mechanism. A rapid bi-linear interpolation algorithm identically squashes all differing radiograph orientations and scales into a mathematically perfect $224 \times 224$ pixel framework. Finally, standard stochastic norming calculations are applied to normalize the entire matrix using the definitive statistical mean $(\mu)$ and standard deviations $(\sigma)$ inherently calculated from the mammoth ImageNet data pool, anchoring the image mathematically prior to deep ingestion.
+\end{enumerate}
+
+
+\section{Deep Architectural Topography}
+
+\subsection{Foundation Design: ResNet-101 Depth Configuration}
+
+The fundamental computational engine executing the diagnostic logic is constructed explicitly upon the deep ResNet-101 mathematical topology \cite{resnet}. Comprising exactly 101 weighted convolutional operations, it solves the infamous depth-degradation problem via direct Identity Shortcut pathways. These pathways functionally skip intermediate computational steps, strictly forcing the localized computational blocks to learn the specific residual difference $(\mathcal{F}(x))$ relative to the directly progressing identity path $(x)$.
+
+The architecture proceeds progressively through specific cascading stratifications. The initial spatial ingest undergoes a aggressive, wide-format $7 \times 7$ convolution, utilizing 64 discrete filters moving with an accelerated dual stride layout. This aggressively compresses incoming matrices from $224 \times 224$ dimensions instantly to $112 \times 112$. Following a maximum pooling operation, the data stream navigates precisely four massive structural blocks ("layers"), iteratively compounding in depth and complexity: 
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Block Cluster 1:} Consists of an initial 3 sequenced bottleneck constructs. Dimensionality is securely maintained at a $56 \times 56$ spatial resolution, whilst channel depths expand to 256 parallel feature mappings.
+    \item \textbf{Block Cluster 2:} Actuates a spatial downsizing to $28 \times 28$, concurrently multiplying the filter depths upward to encompass 512 discrete parameters through a sequence of 4 massive sub-clusters.
+    \item \textbf{Block Cluster 3:} The most computationally profound layer stack, running continuously through an immense 23 distinct bottleneck connections. Output layers resolve spatially down to $14 \times 14$ while tracking exactly 1024 distinct abstract biological feature identifiers.
+    \item \textbf{Block Cluster 4:} A terminal series of 3 sub-layers that pushes biological feature isolation to its absolute zenith, functioning at a highly compressed $7 \times 7$ resolution but encompassing a massive 2048 filter array structure.  
+\end{itemize}
+
+A conclusive Global Average Pooling computation subsequently flattens this complex mathematical volume precisely into a tightly arranged one-dimensional vector space spanning 2048 distinct elements.
+
+\subsection{Custom Terminal Classification Head}
+
+The factory-equipped terminal linear mapping structure, historically formatted to identify a thousand arbitrary visual concepts, is deliberately truncated. To specialize entirely within the realm of thoracic medicine, customized fully connected linear layers are organically substituted.
+
+This newly attached mechanism mathematically narrows the vast 2048 incoming data points directly into a compressed 512 intermediate nodes, processed through specialized non-linear ReLU activations. Immediately subsequent, to rigidly inhibit any possible occurrence of mathematical memorization (overfitting), a strict randomized Dropout mechanism is engaged during training cycles, systematically blinding 30\% of active perceptrons. Eventually, the signal converges entirely onto the 5 ultimate output nodes, perfectly correlating with the five isolated pathogenic configurations. Output percentages are mathematically quantified directly utilizing standard Softmax probabilistic distribution.
+
+
+\section{Optimization Mathematics and Systematic Model Training}
+
+\subsection{Phased Transfer Methodology}
+
+Given the relatively small scale of clinical datasets when compared precisely to the vast billions of algorithmic weights present, training from a strictly zero-state baseline is logically unfeasible. Thus, rigorous transfer learning methodologies were instituted across two rigidly segregated timeline phases:
+
+\textbf{Phase Alpha (Feature Conservation Mapping):} Spanning the first exact five training epochs. The massive foundational sequence comprising all primary generic contour isolators is comprehensively locked. Algorithmic calculus operates exclusively on the novel 5-class custom mapping head. This precisely stops the unpredictable, massive chaotic loss swings generated by random initial states from violently traveling backward and destructively destroying the pristine pre-trained features. A moderate baseline learning rate of $1 \times 10^{-3}$ ensures rapid head-structuring.
+
+\textbf{Phase Beta (Deep Medical Fine-Tuning):} Encompassing the entirety of the remaining sequential training epochs. The full computational depth is completely unsealed. However, varying differential rates of propagation are rigidly maintained. The earliest initial stages traverse microscopically slow gradients (strictly $1 \times 10^{-5}$), preserving standard edge recognition algorithms, whilst the highly complex terminal layers and the custom head process faster increments (strictly $1 \times 10^{-4}$) to optimally fine-tune their operations natively against deep pulmonary pathologies.
+
+\subsection{Loss Functions and Optimizers}
+
+Stochastic system error generation is definitively quantified completely utilizing the standard Cross-Entropy paradigm, operating directly to maximize classification certainty across the designated targets while heavily penalizing chaotic probabilistic spreads. 
+
+Gradient descent movements are fully governed utilizing the sophisticated Adaptive Moment Estimation (Adam) algorithmic mechanism. This computationally efficient optimization dynamically alters specific progression step metrics actively for every individual parameter evaluated, simultaneously utilizing exponential decay variables for prior stochastic movements $(\beta_1=0.9)$ and subsequent squared movement magnitudes $(\beta_2=0.999)$. Furthermore, to artificially and infinitely multiply training instances, complex augmentation protocols—including rotational permutations, axial inversions, non-linear brightness shifts, and arbitrary affine structural modifications—were heavily applied to dynamically adjust all input vectors on the fly during training passes.
+
+
+\section{Topographical Mapping through Grad-CAM}
+
+Understanding precisely where and crucially why a high-stakes clinical CNN acts is an uncompromisable prerequisite of deployment. As a direct result, explicit Gradient-weighted Class Activation Mapping protocols are procedurally interwoven deeply into the core inference loop.
+
+Specialized programmatic software hooks are proactively stationed upon the absolute final spatial convolutional tier (\texttt{model.layer4[-1]}). During processing execution, the target pathogenic signal is backpropagated precisely through the network hierarchy. Mathematical significance factors $(\alpha)$ are decisively computed through extensive global pooling algorithms covering the generated topographical differentials. By systematically scaling these parameters accurately across directly corresponding forward activation frameworks and discarding arbitrary negative correlations utilizing a strict ReLU function, incredibly precise thermal heatmaps natively illustrating critical spatial influence structures are produced. 
+
+
+\section{Procedural Lung Mask Detailing}
+
+However, unfiltered gradient mappings frequently react erroneously to meaningless external environmental elements, extensively flagging non-organic background materials, skeletal structures, or medical tubing devices. To explicitly compel the Grad-CAM maps to correlate strictly with clinical anatomical definitions, a customized topological boundary script was instituted. 
+
+Employing rapid edge-detection logic and complex mathematical Otsu binarization methods, this algorithm independently establishes a precise digital shadow corresponding strictly to the distinct inner shapes natively forming the bilateral lung fields. Morphological expansion methods bridge random structural fractures. Conclusively, spatial contour logic permanently isolates simply the two most enormous continuous entities within the matrix (representing specifically the right and left lung sections). 
+
+The generated Grad-CAM mapping is multiplied cleanly against this exact restrictive binary grid layout. All heat signatures attempting to visually map data laying external to the human lung structures are instantly neutralized out of existence, completely guaranteeing that the resultant diagnostic rationale is rooted strictly entirely within human biological tissue coordinates.

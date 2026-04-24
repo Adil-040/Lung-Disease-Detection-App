@@ -1,0 +1,100 @@
+% ════════════════════════════════════════════════════
+%  APPENDIX
+% ════════════════════════════════════════════════════
+
+\chapter{Source Code Listings}
+\label{appendix:code}
+
+This appendix provides key source code snippets used in the AI-Powered Lung Disease Diagnosis System.
+
+\section{Model Engine}
+
+\begin{lstlisting}[caption={Model Loading Function}, label={lst:model_load}]
+import torch
+import torch.nn as nn
+from torchvision import transforms, models
+
+CLASSES = ['COVID', 'Normal', 'Pneumonia', 'Pneumothorax', 'Tuberculosis']
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+def load_model(model_path="resnet101_lung_model_320.pth"):
+    model = models.resnet101(weights=None)
+    model.fc = nn.Sequential(
+        nn.Linear(model.fc.in_features, 512),
+        nn.ReLU(),
+        nn.Dropout(0.3),
+        nn.Linear(512, len(CLASSES))
+    )
+    model.load_state_dict(torch.load(model_path, map_location=DEVICE), strict=False)
+    model.to(DEVICE)
+    model.eval()
+    return model
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Grad-CAM Heatmap Generation (Simplified)}, label={lst:gradcam_code}]
+def generate_heatmap(model, activations, gradients, image_tensor):
+    weights = torch.mean(gradients, dim=[0, 2, 3])
+    cam = torch.zeros(activations.shape[2:], device=DEVICE)
+    for i, w in enumerate(weights):
+        cam += w * activations[0, i, :, :]
+    
+    cam = np.maximum(cam.cpu().numpy(), 0)
+    cam = cam / cam.max() if cam.max() > 0 else cam
+    
+    # Apply lung mask
+    lung_mask = segment_lungs(image_tensor)
+    cam_masked = cv2.resize(cam, (512, 512)) * (cv2.resize(lung_mask, (512, 512)) / 255.0)
+    cam_masked = cam_masked / cam_masked.max() if cam_masked.max() > 0 else cam_masked
+    
+    heatmap = np.uint8(255 * cam_masked)
+    return cv2.applyColorMap(heatmap, cv2.COLORMAP_INFERNO)
+\end{lstlisting}
+
+\section{Medical Chatbot}
+
+\begin{lstlisting}[caption={Chatbot Query Processing}, label={lst:chatbot_code}]
+class MedicalChatbot:
+    def ask(self, user_input: str) -> str:
+        lower = user_input.strip().lower()
+        
+        for key, response in self.greetings.items():
+            if key in lower: return response
+            
+        for disease_key, info in self.diseases.items():
+            if disease_key in lower: return self._handle_disease_query(lower, disease_key, info)
+            
+        for qa_key, triggers in self.qa_triggers.items():
+            if any(t in lower for t in triggers): return self.general_qa[qa_key]
+            
+        return "I specialize in lung disease diagnosis. Ask about COVID, Pneumonia, TB, or Pneumothorax!"
+\end{lstlisting}
+
+\chapter{Project Screenshots}
+\label{appendix:screenshots}
+
+This appendix provides descriptions of the key interfaces and outputs of the AI-Powered Lung Disease Diagnosis System. 
+
+\section{Main Application Interface}
+The main Application features a modern dark-themed glassmorphism design:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Hero Header:} Animated gradient text banner with system title.
+    \item \textbf{Dashboard Metrics:} Glass-morphism cards indicating Total Scans, Diseases Found, Normal Scans, and AI Model type.
+    \item \textbf{Analyze Tab:} User input form for patient details (name, age, gender, symptoms) and X-ray file uploader.
+    \item \textbf{Sidebar Chatbot:} Interactive chat interface for medical querying.
+\end{itemize}
+
+\section{Results Display}
+The Results tab dynamically presents:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Prediction Banner:} Clearly labeled predicted condition with confidence percentage and severity coloring.
+    \item \textbf{Visual Comparison:} Side-by-side original chest X-ray alongside the AI-generated Grad-CAM heatmap.
+    \item \textbf{Confidence Bars:} Ranked probability bars for all five classes.
+\end{itemize}
+
+\section{PDF Report}
+Generated PDF reports contain:
+\begin{itemize}[leftmargin=*]
+    \item Hospital header, structured patient information, and color-coded diagnosis box.
+    \item Model confidence ranking and side-by-side embedded images.
+    \item Clinical findings, recommendations, physician signature lines, and disclaimer.
+\end{itemize}

@@ -1,0 +1,476 @@
+\documentclass[12pt,a4paper]{report}
+
+% ════════════════════════════════════════════════════
+%  PACKAGES
+% ════════════════════════════════════════════════════
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}           % Times New Roman font
+\usepackage{microtype}          % Better typography
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{cite}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{pdfpages}
+\usepackage{url}
+\usepackage{tocloft}
+\usepackage{needspace}          % Prevent headings alone at page bottom
+
+% ════════════════════════════════════════════════════
+%  PAGE GEOMETRY
+% ════════════════════════════════════════════════════
+\geometry{left=1.5in, right=1in, top=1in, bottom=1in}
+
+% ════════════════════════════════════════════════════
+%  TYPOGRAPHIC SETTINGS
+% ════════════════════════════════════════════════════
+\onehalfspacing
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+
+% ════════════════════════════════════════════════════
+%  CHAPTER / SECTION FORMATTING
+% ════════════════════════════════════════════════════
+\titleformat{\chapter}[display]
+  {\bfseries\fontsize{16}{19}\selectfont\centering}
+  {\chaptername\ \thechapter}{20pt}{\fontsize{16}{19}\selectfont}
+
+\titleformat{\section}
+  {\bfseries\fontsize{14}{17}\selectfont}
+  {\thesection}{1em}{}
+
+\titleformat{\subsection}
+  {\bfseries\fontsize{13}{16}\selectfont}
+  {\thesubsection}{1em}{}
+
+\titleformat{\subsubsection}
+  {\bfseries\fontsize{12}{15}\selectfont}
+  {\thesubsubsection}{1em}{}
+
+% Prevent section headings at bottom of page
+\titlespacing*{\section}{0pt}{3.5ex plus 1ex minus .2ex}{2.3ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+
+% ════════════════════════════════════════════════════
+%  HEADER / FOOTER — Page X of N
+% ════════════════════════════════════════════════════
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{Page \thepage\ of \pageref{LastPage}}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+}
+
+% ════════════════════════════════════════════════════
+%  HYPERLINK STYLING
+% ════════════════════════════════════════════════════
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=blue,
+    urlcolor=blue,
+    bookmarks=true,
+}
+
+% ════════════════════════════════════════════════════
+%  CODE LISTING STYLE
+% ════════════════════════════════════════════════════
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.95}
+
+\lstdefinestyle{pythonstyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single,
+    language=Python
+}
+\lstset{style=pythonstyle}
+
+% ════════════════════════════════════════════════════
+%  TABLE OF CONTENTS DOTS
+% ════════════════════════════════════════════════════
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+
+% ════════════════════════════════════════════════════
+%  BEGIN DOCUMENT
+% ════════════════════════════════════════════════════
+\begin{document}
+
+%────────────────────────────────────────────────────
+% TITLE PAGE
+%────────────────────────────────────────────────────
+\begin{titlepage}
+\centering
+
+{\Large \textbf{AI-POWERED LUNG DISEASE DIAGNOSIS SYSTEM\\USING DEEP LEARNING}}\\[0.75cm]
+
+A Major Project Report Submitted in Partial Fulfillment for the Award of the Degree of Bachelor of Technology in Computer Science and Engineering\\[0.5cm]
+
+{\textbf{Submitted \\To}}\\
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.25\textwidth]{images/logo.png}
+\end{figure}
+{\textbf{Dr. A.P.J. ABDUL KALAM TECHNICAL UNIVERSITY, LUCKNOW}}\\[0.5cm]
+\textbf{Submitted By:}\\[0.2cm]
+
+{\textbf{MD KAIF (2200100100208)}}\\[0.15cm]
+{\textbf{MD ZUHAIB ALI (2200100100198)}}\\[0.15cm]
+{\textbf{MOHAMMAD SHAHIL (2200100100204)}}\\[0.15cm]
+{\textbf{MOHAMMAD ADIL SIDDIQUI (2200100100201)}}\\[1cm]
+
+Under the Supervision of\\[0.2cm]
+{\Large \textbf{Mr. Syed Zeeshanul Haque}}\\
+{\textbf{Assistant Professor}}\\[0.2cm]
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.25\textwidth]{images/united.jpg}
+\end{figure}
+
+{\textbf{DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING\\UNITED COLLEGE OF ENGINEERING \& RESEARCH, PRAYAGRAJ, INDIA}}\\
+{\textbf{MAY 2026}}
+
+\end{titlepage}
+
+%────────────────────────────────────────────────────
+% FRONT MATTER (Roman numerals)
+%────────────────────────────────────────────────────
+\clearpage
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+%────────────────────────────────────────────────────
+% CERTIFICATE
+%────────────────────────────────────────────────────
+\chapter*{Certificate}
+\addcontentsline{toc}{chapter}{Certificate}
+
+This is to certify that the project titled \textbf{``AI-Powered Lung Disease Diagnosis System Using Deep Learning''} is the genuine work carried out by:
+
+\begin{itemize}[noitemsep]
+    \item \textbf{Md Kaif}, University Roll No. \textbf{2200100100208}
+    \item \textbf{Md Zuhaib Ali}, University Roll No. \textbf{2200100100198}
+    \item \textbf{Mohammad Shahil}, University Roll No. \textbf{2200100100204}
+    \item \textbf{Mohammad Adil Siddiqui}, University Roll No. \textbf{2200100100201}
+\end{itemize}
+
+\noindent in partial fulfillment of the requirements for the award of the \textbf{Bachelor of Technology} (Computer Science and Engineering) degree submitted to \textbf{Dr. A.P.J. Abdul Kalam Technical University, Lucknow}, at \textbf{United College of Engineering \& Research, Prayagraj}.\\[0.3cm]
+
+\noindent The project is an authentic record of their own work carried out during the period from \textbf{June 2025} to \textbf{May 2026} under the guidance of \textbf{Mr. Syed Zeeshanul Haque, Assistant Professor}, Department of Computer Science \& Engineering.\\[0.2cm]
+
+\noindent The Major Project Viva-Voce Exam was held on .................................................\\[1cm]
+
+\noindent Signature of the Supervisor \textbf{[Mr. Syed Zeeshanul Haque]}\\[0.8cm]
+\noindent Signature of the Project Coordinator \textbf{[Mr. Shyam Bahadur Verma]}\\[0.8cm]
+\noindent Signature of the Head of Department \textbf{[Dr. Vijay Kumar Dwivedi]}\\[0.8cm]
+\noindent Name \& Signature of the \textbf{External Examiner}\\[4cm]
+\textbf{Place: Prayagraj\\
+Date:\\}
+
+
+%────────────────────────────────────────────────────
+% DECLARATION
+%────────────────────────────────────────────────────
+\chapter*{Candidate's Declaration}
+\addcontentsline{toc}{chapter}{Candidate's Declaration}
+
+We declare that the project entitled \textbf{``AI-Powered Lung Disease Diagnosis System Using Deep Learning''}, submitted by us in partial fulfillment of the requirements for the award of the degree \textbf{Bachelor of Technology}, (Computer Science and Engineering) to Dr. A.P.J. Abdul Kalam Technical University, Lucknow, at United College of Engineering \& Research, Prayagraj, is an authentic record of our own work carried out during the period from June 2025 to May 2026 under the guidance of \textbf{Mr. Syed Zeeshanul Haque}, Assistant Professor, Department of Computer Science and Engineering.\\[0.5cm]
+
+\noindent We further declare that the matter presented in this project has not been submitted for the award of any other degree, diploma, fellowship, or other similar title.\\[1cm]
+
+\noindent Signature of the Student \textbf{Md Kaif (2200100100208)}\\[0.8cm]
+\noindent Signature of the Student \textbf{Md Zuhaib Ali (2200100100198)}\\[0.8cm]
+\noindent Signature of the Student \textbf{Mohammad Shahil (2200100100204)}\\[0.8cm]
+\noindent Signature of the Student \textbf{Mohammad Adil Siddiqui (2200100100201)}\\[4cm]
+\textbf{Place: Prayagraj\\Date:}
+
+
+%────────────────────────────────────────────────────
+% ACKNOWLEDGEMENT
+%────────────────────────────────────────────────────
+\chapter*{Acknowledgement}
+\addcontentsline{toc}{chapter}{Acknowledgement}
+
+We express our sincere gratitude to Dr. A.P.J. Abdul Kalam Technical University, Lucknow, for giving us the opportunity to undertake the Major Project during the final year of our \textbf{B.Tech. (Computer Science and Engineering)} program. This project has been an important and enriching learning experience in our engineering education.\\
+
+\noindent We extend our heartfelt thanks to \textbf{Dr. Swapnil Srivastava}, Principal, and \textbf{Dr. Vijay Kumar Dwivedi}, Dean Academics \& Head, Department of Computer Science and Engineering, United College of Engineering \& Research, Prayagraj, for their constant encouragement and support.\\
+
+\noindent We owe our deepest gratitude to \textbf{Mr. Syed Zeeshanul Haque} for his valuable guidance, insightful suggestions, and constructive feedback throughout the course of this project, which has been instrumental in its successful completion. His vision and expertise in the domain of artificial intelligence and deep learning provided us with a clear direction, and his patience in reviewing our work at every stage helped us improve both technically and intellectually.\\
+
+\noindent We would also like to thank our peers and classmates who participated in testing and providing feedback on the system, which helped us refine the user interface and improve the overall user experience.\\
+
+\noindent We are also grateful to all those who have directly or indirectly supported us during the project work. Last but not least, we express our appreciation to the authors of the books, research papers, and online resources referred while carrying out the project and preparing this report.
+
+
+%────────────────────────────────────────────────────
+% ABSTRACT
+%────────────────────────────────────────────────────
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Lung diseases remain one of the leading causes of morbidity and mortality worldwide, with conditions such as pneumonia, tuberculosis (TB), COVID-19, and pneumothorax contributing significantly to the global burden of disease. Early and accurate diagnosis through chest X-ray analysis is critical for effective treatment, yet manual interpretation is time-consuming, subjective, and dependent on the availability of trained radiologists.
+
+This project presents the design and implementation of an \textbf{AI-Powered Lung Disease Diagnosis System} that leverages deep learning to automatically classify chest X-ray images into five categories: \textbf{COVID-19, Normal, Pneumonia, Pneumothorax, and Tuberculosis}. The system employs a \textbf{ResNet-101} convolutional neural network, pre-trained on ImageNet and fine-tuned on a curated collection of chest radiographs using transfer learning.
+
+The system incorporates \textbf{CLAHE} preprocessing to enhance image contrast, and integrates \textbf{Grad-CAM} with a novel \textbf{lung segmentation mask} for explainable heatmaps restricted to clinically relevant lung regions. The application is deployed as an interactive web application using \textbf{Streamlit}, featuring a premium \textbf{glassmorphism UI}, patient information intake, real-time predictions, downloadable \textbf{hospital-grade PDF reports}, a \textbf{rule-based medical chatbot}, and a \textbf{dashboard} with analytics tracking.
+
+Experimental results demonstrate that the model achieves an overall test accuracy of \textbf{93.2\%} with robust per-class performance, providing predictions in under one second on standard hardware. The project serves as a practical demonstration of integrating AI into clinical workflows to assist healthcare professionals, particularly in underserved areas.
+
+\textbf{Keywords:} Deep Learning, Chest X-ray Classification, ResNet-101, Transfer Learning, Grad-CAM, CLAHE, Lung Disease Detection, Medical AI, Streamlit, Explainable AI.
+
+
+%────────────────────────────────────────────────────
+% TABLE OF CONTENTS, LIST OF FIGURES, LIST OF TABLES
+%────────────────────────────────────────────────────
+\tableofcontents
+\listoffigures
+\listoftables
+
+
+%────────────────────────────────────────────────────
+% LIST OF ABBREVIATIONS (Front Matter)
+%────────────────────────────────────────────────────
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|p{10cm}|}
+\hline
+\textbf{Abbreviation} & \textbf{Full Form} \\
+\hline
+AI & Artificial Intelligence \\
+\hline
+AUC & Area Under the Curve \\
+\hline
+CAD & Computer-Aided Detection \\
+\hline
+CAM & Class Activation Mapping \\
+\hline
+CLAHE & Contrast Limited Adaptive Histogram Equalization \\
+\hline
+CNN & Convolutional Neural Network \\
+\hline
+COVID-19 & Coronavirus Disease 2019 \\
+\hline
+CSS & Cascading Style Sheets \\
+\hline
+DICOM & Digital Imaging and Communications in Medicine \\
+\hline
+DL & Deep Learning \\
+\hline
+EHR & Electronic Health Record \\
+\hline
+FN & False Negative \\
+\hline
+FP & False Positive \\
+\hline
+GAP & Global Average Pooling \\
+\hline
+GGO & Ground-Glass Opacity \\
+\hline
+GPU & Graphics Processing Unit \\
+\hline
+Grad-CAM & Gradient-weighted Class Activation Mapping \\
+\hline
+HIS & Hospital Information System \\
+\hline
+ILSVRC & ImageNet Large Scale Visual Recognition Challenge \\
+\hline
+ML & Machine Learning \\
+\hline
+ONNX & Open Neural Network Exchange \\
+\hline
+PA & Posteroanterior \\
+\hline
+PACS & Picture Archiving and Communication System \\
+\hline
+PDF & Portable Document Format \\
+\hline
+ReLU & Rectified Linear Unit \\
+\hline
+ResNet & Residual Network \\
+\hline
+ROC & Receiver Operating Characteristic \\
+\hline
+TB & Tuberculosis \\
+\hline
+TN & True Negative \\
+\hline
+TP & True Positive \\
+\hline
+UI & User Interface \\
+\hline
+WHO & World Health Organization \\
+\hline
+XAI & Explainable Artificial Intelligence \\
+\hline
+\end{tabular}
+\end{table}
+
+
+%────────────────────────────────────────────────────
+% MAIN CHAPTERS (Arabic numerals)
+%────────────────────────────────────────────────────
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{chapters/chapter1}
+\input{chapters/chapter2}
+\input{chapters/chapter3}
+\input{chapters/chapter4}
+\input{chapters/chapter5}
+\input{chapters/chapter6}
+
+%────────────────────────────────────────────────────
+% REFERENCES
+%────────────────────────────────────────────────────
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{References}
+
+\bibitem{who2023}
+World Health Organization, ``Pneumonia Fact Sheet,'' WHO Media Centre, 2023. [Online]. Available: \url{https://www.who.int/news-room/fact-sheets/detail/pneumonia}
+
+\bibitem{tb_report}
+World Health Organization, ``Global Tuberculosis Report 2023,'' Geneva: WHO Press, 2023.
+
+\bibitem{covid_lancet}
+C. Huang et al., ``Clinical features of patients infected with 2019 novel coronavirus in Wuhan, China,'' \textit{The Lancet}, vol. 395, no. 10223, pp. 497--506, 2020.
+
+\bibitem{resnet}
+K. He, X. Zhang, S. Ren, and J. Sun, ``Deep Residual Learning for Image Recognition,'' in \textit{Proc. IEEE CVPR}, pp. 770--778, 2016.
+
+\bibitem{gradcam}
+R. R. Selvaraju et al., ``Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization,'' in \textit{Proc. IEEE ICCV}, pp. 618--626, 2017.
+
+\bibitem{transferlearning}
+S. J. Pan and Q. Yang, ``A Survey on Transfer Learning,'' \textit{IEEE Trans. Knowl. Data Eng.}, vol. 22, no. 10, pp. 1345--1359, 2010.
+
+\bibitem{chexnet}
+P. Rajpurkar et al., ``CheXNet: Radiologist-Level Pneumonia Detection on Chest X-Rays with Deep Learning,'' \textit{arXiv:1711.05225}, 2017.
+
+\bibitem{clahe_paper}
+K. Zuiderveld, ``Contrast Limited Adaptive Histogram Equalization,'' in \textit{Graphics Gems IV}, Academic Press, pp. 474--485, 1994.
+
+\bibitem{imagenet}
+O. Russakovsky et al., ``ImageNet Large Scale Visual Recognition Challenge,'' \textit{Int. J. Comput. Vis.}, vol. 115, no. 3, pp. 211--252, 2015.
+
+\bibitem{vgg}
+K. Simonyan and A. Zisserman, ``Very Deep Convolutional Networks for Large-Scale Image Recognition,'' \textit{arXiv:1409.1556}, 2014.
+
+\bibitem{alexnet}
+A. Krizhevsky, I. Sutskever, and G. E. Hinton, ``ImageNet Classification with Deep Convolutional Neural Networks,'' in \textit{NeurIPS}, pp. 1097--1105, 2012.
+
+\bibitem{googlenet}
+C. Szegedy et al., ``Going Deeper with Convolutions,'' in \textit{Proc. IEEE CVPR}, pp. 1--9, 2015.
+
+\bibitem{densenet}
+G. Huang et al., ``Densely Connected Convolutional Networks,'' in \textit{Proc. IEEE CVPR}, pp. 4700--4708, 2017.
+
+\bibitem{batchnorm}
+S. Ioffe and C. Szegedy, ``Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift,'' in \textit{Proc. ICML}, pp. 448--456, 2015.
+
+\bibitem{dropout}
+N. Srivastava et al., ``Dropout: A Simple Way to Prevent Neural Networks from Overfitting,'' \textit{JMLR}, vol. 15, no. 1, pp. 1929--1958, 2014.
+
+\bibitem{adam}
+D. P. Kingma and J. Ba, ``Adam: A Method for Stochastic Optimization,'' \textit{arXiv:1412.6980}, 2014.
+
+\bibitem{pytorch}
+A. Paszke et al., ``PyTorch: An Imperative Style, High-Performance Deep Learning Library,'' in \textit{NeurIPS 32}, pp. 8024--8035, 2019.
+
+\bibitem{streamlit}
+Streamlit Inc., ``Streamlit --- The fastest way to build data apps,'' 2024. [Online]. Available: \url{https://streamlit.io/}
+
+\bibitem{opencv}
+G. Bradski, ``The OpenCV Library,'' \textit{Dr. Dobb's Journal}, 2000.
+
+\bibitem{covid_xray_1}
+L. Wang, Z. Q. Lin, and A. Wong, ``COVID-Net: A Tailored Deep CNN Design for Detection of COVID-19 Cases from Chest X-ray Images,'' \textit{Scientific Reports}, vol. 10, no. 1, p. 19549, 2020.
+
+\bibitem{covid_xray_2}
+T. Ozturk et al., ``Automated Detection of COVID-19 Cases Using Deep Neural Networks with X-ray Images,'' \textit{Comput. Biol. Med.}, vol. 121, p. 103792, 2020.
+
+\bibitem{tb_cad}
+S. Jaeger et al., ``Automatic Tuberculosis Screening Using Chest Radiographs,'' \textit{IEEE Trans. Med. Imaging}, vol. 33, no. 2, pp. 233--245, 2014.
+
+\bibitem{pneumothorax_dl}
+G. Taylor, A. Mielke, and J. Mongan, ``Automated Detection of Moderate and Large Pneumothorax on Frontal Chest X-Rays Using Deep CNNs,'' \textit{PLoS Medicine}, vol. 15, no. 11, e1002697, 2018.
+
+\bibitem{xai_medical}
+A. Singh, S. Sengupta, and V. Lakshminarayanan, ``Explainable Deep Learning Models in Medical Image Analysis,'' \textit{J. Imaging}, vol. 6, no. 6, p. 52, 2020.
+
+\bibitem{data_aug}
+C. Shorten and T. M. Khoshgoftaar, ``A Survey on Image Data Augmentation for Deep Learning,'' \textit{J. Big Data}, vol. 6, no. 1, p. 60, 2019.
+
+\bibitem{confusion_matrix}
+D. M. W. Powers, ``Evaluation: From Precision, Recall and F-Measure to ROC, Informedness, Markedness and Correlation,'' \textit{JMLT}, vol. 2, no. 1, pp. 37--63, 2011.
+
+\bibitem{cam_original}
+B. Zhou et al., ``Learning Deep Features for Discriminative Localization,'' in \textit{Proc. IEEE CVPR}, pp. 2921--2929, 2016.
+
+\bibitem{lung_seg}
+S. Candemir et al., ``Lung Segmentation in Chest Radiographs Using Anatomical Atlases with Nonrigid Registration,'' \textit{IEEE Trans. Med. Imaging}, vol. 33, no. 2, pp. 577--590, 2014.
+
+\bibitem{fpdf}
+O. Plathey, ``FPDF --- A free PHP class for generating PDF documents,'' 2004. [Online]. Available: \url{http://www.fpdf.org/}
+
+\bibitem{crossentropy}
+I. Goodfellow, Y. Bengio, and A. Courville, \textit{Deep Learning}. Cambridge, MA: MIT Press, 2016.
+
+\end{thebibliography}
+
+
+%────────────────────────────────────────────────────
+% APPENDIX
+%────────────────────────────────────────────────────
+\appendix
+\input{chapters/appendix}
+
+\end{document}

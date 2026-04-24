@@ -1,0 +1,96 @@
+% ════════════════════════════════════════════════════
+%  CHAPTER 4 — SYSTEM DESIGN AND IMPLEMENTATION
+% ════════════════════════════════════════════════════
+
+\chapter{System Design and Implementation}
+
+\section{System Architecture Overview}
+
+Transitioning from purely theoretical machine learning mathematics into a functional, interactable, and universally deployable software ecosystem necessitates highly disciplined architectural structures. The complete application ecosystem is rigidly segregated into a highly modular, decoupled four-node design pattern. This prevents code entanglement, drastically simplifies subsequent feature iterations, and establishes robust software stability. The architecture is mapped out succinctly in Figure \ref{fig:module_arch}.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        module/.style={rectangle, draw, fill=blue!10, text width=3.5cm, text centered, rounded corners, minimum height=1.5cm, font=\small},
+        core/.style={rectangle, draw, fill=green!10, text width=4cm, text centered, rounded corners, minimum height=1.5cm, font=\small},
+        arrow/.style={<->, thick, >=stealth, blue!60}
+    ]
+    \node[core] (main) at (0,0) {\textbf{main.py}\\Application\\Entry Point};
+    \node[module] (model) at (-5, 2) {\textbf{model\_engine.py}\\Inference Engine\\Grad-CAM Logic};
+    \node[module] (ui) at (5, 2) {\textbf{ui\_components.py}\\CSS Framework\\Visual Renderers};
+    \node[module] (chat) at (-5, -2) {\textbf{chatbot.py}\\Knowledge Hub\\NLP Interpretation};
+    \node[module] (report) at (5, -2) {\textbf{report\_generator.py}\\PDF Synthesizer\\Clinical Outputs};
+
+    \draw[arrow] (main) -- (model);
+    \draw[arrow] (main) -- (ui);
+    \draw[arrow] (main) -- (chat);
+    \draw[arrow] (main) -- (report);
+    \end{tikzpicture}
+    \caption{Decoupled Modular Software Architecture}
+    \label{fig:module_arch}
+\end{figure}
+
+The primary centralized orchestrator (\texttt{main.py}) operates exclusively as a sophisticated data traffic controller. It delegates highly specific algorithmic workloads continuously via asynchronous calls toward four utterly isolated secondary backend modules:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{The Core Interference Engine (\texttt{model\_engine.py}):} Functions as the fundamental computational heart of the platform. It assumes sole responsibility for managing the extreme memory requirements associated with hosting the huge ResNet-101 mathematical construct internally, orchestrating spatial standardization protocols like CLAHE, generating deterministic diagnosis probabilities, constructing Grad-CAM derivatives, and running organic topological boundary segmentations.
+    
+    \item \textbf{The Graphical Orchestrator (\texttt{ui\_components.py}):} Specifically dictates exactly how data points are graphically projected directly into the standard user's local internet browser. It meticulously implements extremely complex CSS structural hierarchies, crafting interactive glassmorphism designs, fluid dashboard animations, dynamic color-coded notification banners, and responsive multi-column layouts capable of morphing fluidly across mobile and desktop environments.
+    
+    \item \textbf{The Conversational AI Agent (\texttt{chatbot.py}):} Acts strictly as the primary interactive knowledge disseminator. It is constructed entirely utilizing a deterministic set of complex rule-based string logic loops. It intercepts user vocabulary strings, algorithmically isolates intended semantic meanings, and rapidly queries an internal multidimensional knowledge repository to dispense highly specific medical and systemic responses entirely independently from external internet latency constraints.
+    
+    \item \textbf{The Reporting Subsystem (\texttt{report\_generator.py}):} Formulates and organizes the concluding clinical documents. It systematically gathers generated diagnosis parameters, patient demographics retrieved precisely from specific UI input forms, array overlays, and constructs legally formatted standard Portable Document Format (PDF) files strictly suitable for secure archival within medical record database networks.
+\end{enumerate}
+
+
+\section{Detailed Software Stack and Directory Formatting}
+
+Organizing a multi-disciplinary software ecosystem demands a clean organizational hierarchy that completely delineates executable application files strictly from backend data systems and supplementary aesthetic resources.
+
+\begin{lstlisting}[language={}, caption={Hierarchical Software Organization}, label={lst:dir_structure}]
+Lung_Disease_Detection_System/
+|-- main.py                       # Master Streamlit Orchestrator
+|-- requirements.txt              # Dependency Protocol Manifest
+|-- resnet101_lung_model.pth      # Compiled CNN Weight Definitions
+|-- README.md                     # Instructional Manuals
+|-- src/                          # Backend Logic Repositories
+|   |-- model_engine.py
+|   |-- ui_components.py
+|   |-- chatbot.py
+|   |-- report_generator.py
+|-- assets/                       # Static Digital Media Elements
+\end{lstlisting}
+
+
+\section{Intelligent Model Resource Allocation}
+
+The fundamental bottleneck negatively impacting standard AI deployment revolves inextricably around monumental memory consumption. Loading a forty-million-parameter deep network identically upon every single user interaction instantaneously leads to total hardware paralysis. 
+
+To surgically bypass this computational barrier, Streamlit's aggressive internal caching capabilities (\texttt{@st.cache\_resource}) are massively leveraged. Instead of repetitive instantiations, the entire complex ResNet-101 architecture is loaded exclusively a solitary time—precisely upon the initial startup boot of the webserver application. The vast multidimensional mathematical arrays (stored externally in the `.pth` format) are mapped dynamically either to active local CPU RAM structures or specifically to specialized GPU hardware parameters (CUDA cores) dependent dynamically on localized hardware detection scripts. Subsequently, the application structure is firmly locked into isolated mathematical evaluation mode, securely deactivating any dropout nodes or fluid normalization layers that arbitrarily alter determinism.
+
+
+\section{Sophisticated User Interface Construction}
+
+\subsection{Aesthetic Philosophy: The Paradigm of Glassmorphism}
+
+In an explicit attempt to shatter the sterile, visually aggressive interfaces generally characteristic of legacy clinical medical software, this system adopts a cutting-edge frontend visual design protocol fundamentally categorized as "Glassmorphism." This specific CSS ideology mimics the complex optical properties inherent strictly in frosted glass material layered directly over brightly illuminated, vibrant environmental backdrops.
+
+It is executed functionally via dynamic implementations of complex CSS variables (`backdrop-filter: blur`, `rgba` semi-opacity constraints, and intricate multidimensional shadowing techniques). This visual strategy produces an environment characterized strictly by floating, distinct diagnostic cards exhibiting fluid optical softness, effectively drastically improving perceived user accessibility without compromising on dense diagnostic technical utility.
+
+\subsection{Intricate Layout Sequencing}
+
+The spatial geometry of the application screen is meticulously configured:
+\begin{enumerate}[leftmargin=*, noitemsep]
+    \item \textbf{Analytical Input Canvas:} The primary initialization sequence immediately directs operators toward the initial designated tab. Here, a pristine data entry structure mandates clinical identifier inputs (vital demographics, reported ailments) flanked directly by a visually apparent file deposition zone precisely anticipating the immediate drop of the radiological study.
+
+    \item \textbf{Results Presentation Matrix:} Upon algorithmic resolution, attention is immediately routed exclusively towards the central verification domain. This environment contains the high-urgency color-coded diagnosis proclamation banner firmly anchored at the absolute zenith. Sequentially below, strict side-by-side comparative digital image rendering is constructed—aligning the untouched original scan geometrically perfectly aligned adjacent to the newly minted biological Grad-CAM thermal footprint. 
+
+    \item \textbf{Global Activity Dashboard:} Flanking the very top horizontal axis of the total application persists four permanent numerical measurement boxes, asynchronously updating to display total analytical operations completed globally, aggregate diseases discovered algorithmically, and confirming standard architecture configuration states.
+\end{enumerate}
+
+
+\section{Automated Document Reconstruction}
+
+The ultimate endpoint encompassing any functional medical encounter mandates the explicit transmission of official diagnostic documentation. To execute this automatically, the FPDF programming package is extensively integrated. 
+
+Upon any diagnostic resolution, this module springs into deterministic action. It aggressively generates a standardized vertical two-page spatial layout structure globally styled with professional hospital thematic elements. The explicit patient input definitions are perfectly mapped physically into a geometric coordinate grid outlining basic demographics. Crucially, the diagnostic outcome is algorithmically checked against internal severity logic structures—categorizing healthy reports as "Routine Diagnostic Return" mapped directly to green CSS variables, and designating severe disease probabilities (exceeding an eighty-five percent threshold metric) actively as "Urgent Pathological Discovery Required" mapped exclusively to brilliant crimson structures prioritizing immediate physician verification. Both pristine origin imagery and detailed explanatory heat arrays are completely embedded, compiling instantly into a compact, easily distributable digital artifact perfectly suitable for integration into overarching Hospital Information System (HIS) infrastructures.
